@@ -22,8 +22,15 @@ import {
 } from "./src/utils/rehypeInlineToc";
 import config from "./astro-paper.config";
 
+// Derive the base path from the site URL so GitHub Pages project sites
+// (e.g. https://user.github.io/my-pr-blog/) work without extra config.
+// A custom domain (https://example.com/) automatically gets an empty base.
+const siteUrl = new URL(config.site.url);
+const base = siteUrl.pathname.replace(/\/$/, "") || undefined;
+
 export default defineConfig({
-  site: config.site.url,
+  site: siteUrl.href,
+  base,
   integrations: [
     mdx(),
     sitemap({
