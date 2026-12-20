@@ -1,0 +1,131 @@
+---
+import { Image } from "astro:assets";
+import { render, type CollectionEntry } from "astro:content";
+import IconBook from "@/assets/icons/IconBook.svg";
+import IconStar from "@/assets/icons/IconStar.svg";
+import IconStarFilled from "@/assets/icons/IconStarFilled.svg";
+import { tplStr, useTranslations } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  book: CollectionEntry<"books">;
+};
+
+const { book } = Astro.props;
+const { title, author, status, rating, cover, link, startedAt, finishedAt } =
+  book.data;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+const { Content } = await render(book);
+
+const hasNotes = Boolean(book.body?.trim());
+const coverUrl = typeof cover === "string" ? cover : undefined;
+const localCover = cover && typeof cover !== "string" ? cover : undefined;
+
+const stars = rating
+  ? Array.from({ length: 5 }, (_, index) => index < rating)
+  : [];
+const ratingLabel = rating ? tplStr(t.books.rated, { rating }) : undefined;
+
+const dateFormatter = new Intl.DateTimeFormat(locale, {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const startedLabel = startedAt ? dateFormatter.format(startedAt) : undefined;
+const finishedLabel = finishedAt ? dateFormatter.format(finishedAt) : undefined;
+---
+
+<article class="border-border bg-muted/15 flex gap-4 rounded-lg border p-4">
+  <div class="shrink-0">
+    {
+      coverUrl ? (
+        <img
+          src={coverUrl}
+          alt={`Cover of ${title}`}
+          loading="lazy"
+          decoding="async"
+          class="border-border h-36 w-24 rounded border object-cover"
+        />
+      ) : localCover ? (
+        <Image
+          src={localCover}
+          alt={`Cover of ${title}`}
+          width={120}
+          height={180}
+          class="border-border h-36 w-24 rounded border object-cover"
+        />
+      ) : (
+        <div
+          class="bg-muted/70 text-muted-foreground flex h-36 w-24 items-center justify-center rounded border"
+          aria-hidden="true"
+        >
+          <IconBook class="size-9" />
+        </div>
+      )
+    }
+  </div>
+
+  <div class="min-w-0 flex-1">
+    <h3 class="text-lg leading-snug font-semibold">
+      {
+        link ? (
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-accent underline decoration-dashed underline-offset-4"
+          >
+            {title}
+          </a>
+        ) : (
+          title
+        )
+      }
+    </h3>
+    <p class="text-muted-foreground mt-0.5 text-sm">{author}</p>
+
+    {
+      (stars.length > 0 ||
+        (status === "reading" && startedLabel) ||
+        (status === "read" && finishedLabel)) && (
+        <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          {stars.length > 0 && (
+            <span
+              class="text-accent inline-flex items-center gap-0.5"
+              role="img"
+              aria-label={ratingLabel}
+            >
+              {stars.map(isFilled =>
+                isFilled ? (
+                  <IconStarFilled class="size-3.5" aria-hidden="true" />
+                ) : (
+                  <IconStar class="size-3.5 opacity-30" aria-hidden="true" />
+                )
+              )}
+            </span>
+          )}
+          {status === "reading" && startedLabel && (
+            <span class="text-muted-foreground">
+              {t.books.started} {startedLabel}
+            </span>
+          )}
+          {status === "read" && finishedLabel && (
+            <span class="text-muted-foreground">
+              {t.books.finished} {finishedLabel}
+            </span>
+          )}
+        </div>
+      )
+    }
+
+    {
+      hasNotes && (
+        <div class="text-muted-foreground [&_a]:text-accent [&_strong]:text-foreground mt-3 text-sm [&_a]:underline [&_a]:underline-offset-2 [&_li]:my-0.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:ps-5 [&>:first-child]:mt-0 [&>:last-child]:mb-0">
+          <Content />
+        </div>
+      )
+    }
+  </div>
+</article>

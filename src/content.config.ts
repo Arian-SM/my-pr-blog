@@ -39,4 +39,19 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { posts, pages };
+const books = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/books" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      author: z.string(),
+      status: z.enum(["reading", "read", "want-to-read"]).default("read"),
+      rating: z.number().int().min(1).max(5).optional(),
+      cover: image().or(z.string()).optional(),
+      link: z.url().optional(),
+      startedAt: z.coerce.date().optional(),
+      finishedAt: z.coerce.date().optional(),
+    }),
+});
+
+export const collections = { posts, pages, books };

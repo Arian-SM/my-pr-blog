@@ -5,6 +5,7 @@ export default {
     home: "Home",
     posts: "Posts",
     tags: "Tags",
+    books: "Books",
     about: "About",
     archives: "Archives",
     search: "Search",
@@ -53,6 +54,18 @@ export default {
 
     searchTitle: "Search",
     searchDesc: "Search any article ...",
+
+    booksTitle: "Books",
+    booksDesc: "My library — books I'm reading and books I've read.",
+    booksEmpty: "No books here yet. Check back soon!",
+  },
+  books: {
+    reading: "Currently reading",
+    read: "Read",
+    wantToRead: "Want to read",
+    started: "Started",
+    finished: "Finished",
+    rated: "Rated {{rating}} out of 5",
   },
   a11y: {
     skipToContent: "Skip to content",

@@ -1,0 +1,85 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import BookCard from "@/components/BookCard.astro";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const books = await getCollection("books");
+
+const sortByTitle = (
+  a: CollectionEntry<"books">,
+  b: CollectionEntry<"books">
+) => a.data.title.localeCompare(b.data.title);
+
+const reading = books
+  .filter(book => book.data.status === "reading")
+  .sort((a, b) => {
+    const aStarted = a.data.startedAt?.getTime() ?? 0;
+    const bStarted = b.data.startedAt?.getTime() ?? 0;
+    return bStarted - aStarted || sortByTitle(a, b);
+  });
+
+const read = books
+  .filter(book => book.data.status === "read")
+  .sort((a, b) => {
+    const aFinished = a.data.finishedAt?.getTime() ?? 0;
+    const bFinished = b.data.finishedAt?.getTime() ?? 0;
+    return bFinished - aFinished || sortByTitle(a, b);
+  });
+
+const wantToRead = books
+  .filter(book => book.data.status === "want-to-read")
+  .sort(sortByTitle);
+
+const sections = [
+  { key: "reading", title: t.books.reading, books: reading },
+  { key: "read", title: t.books.read, books: read },
+  { key: "want-to-read", title: t.books.wantToRead, books: wantToRead },
+].filter(section => section.books.length > 0);
+---
+
+<Layout
+  title={`${t.pages.booksTitle} | ${config.site.title}`}
+  description={t.pages.booksDesc}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={t.pages.booksTitle} pageDesc={t.pages.booksDesc}>
+    {
+      sections.length === 0 ? (
+        <p class="text-muted-foreground my-8">{t.pages.booksEmpty}</p>
+      ) : (
+        sections.map(({ key, title, books: sectionBooks }) => (
+          <section class="mt-10" aria-labelledby={`books-${key}`}>
+            <h2
+              id={`books-${key}`}
+              class="text-accent mb-4 text-xl font-semibold"
+            >
+              {title}
+              <sup class="text-muted-foreground ms-1.5 text-sm font-normal">
+                {sectionBooks.length}
+              </sup>
+            </h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+              {sectionBooks.map(book => (
+                <BookCard book={book} />
+              ))}
+            </div>
+          </section>
+        ))
+      )
+    }
+  </Main>
+
+  <Footer />
+</Layout>

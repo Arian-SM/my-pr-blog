@@ -61,6 +61,37 @@ starting with `_` are never published).
 - Files in `src/content/posts/` become URLs based on their filename:
   `my-new-post.md` → `/posts/my-new-post/`.
 
+## Adding books to your library
+
+The **Books** page (`/books/`) is your library, grouped into **Currently
+reading**, **Read**, and **Want to read**.
+
+To add a book, create a `.md` file in [`src/content/books/`](src/content/books)
+on GitHub (same **Add file** → **Create new file** flow as posts), for example
+`atomic-habits.md`:
+
+```md
+---
+title: "Atomic Habits"
+author: "James Clear"
+status: "read" # "reading" | "read" | "want-to-read"
+rating: 5 # optional, 1-5
+finishedAt: 2026-12-01 # optional
+cover: "https://example.com/cover.jpg" # optional: image URL or local path
+link: "https://example.com/book" # optional
+---
+
+A short note or review (optional).
+```
+
+For a book you are currently reading, use `status: "reading"` and optionally
+`startedAt: 2026-12-10` instead of `rating` / `finishedAt`.
+
+- Only `title`, `author`, and `status` are required.
+- Books in **Read** are sorted by `finishedAt` (newest first).
+- A copy of the template is kept at `src/content/books/_template.md` (files
+  starting with `_` are never published).
+
 ## Changing site details
 
 Everything personal lives in one file:
