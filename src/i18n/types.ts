@@ -3,7 +3,7 @@ export interface UIStrings {
     home: string;
     posts: string;
     tags: string;
-    books: string;
+    library: string;
     about: string;
     archives: string;
     search: string;
@@ -54,9 +54,9 @@ export interface UIStrings {
     searchTitle: string;
     searchDesc: string;
 
-    booksTitle: string;
-    booksDesc: string;
-    booksEmpty: string;
+    libraryTitle: string;
+    libraryDesc: string;
+    libraryEmpty: string;
   };
   books: {
     reading: string;

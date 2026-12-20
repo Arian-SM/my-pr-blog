@@ -78,10 +78,22 @@ export default defineConfig({
       name: "Google Sans Code",
       cssVariable: "--font-google-sans-code",
       provider: fontProviders.google(),
-      fallbacks: ["monospace"],
+      // Vazirmatn handles non-Latin (e.g. Persian) glyphs via the font stack
+      // in theme.css, so don't add a generic fallback before it.
+      fallbacks: [],
       weights: [300, 400, 500, 600, 700],
       styles: ["normal", "italic"],
       formats: ["woff", "ttf"],
+    },
+    {
+      name: "Vazirmatn",
+      cssVariable: "--font-vazirmatn",
+      provider: fontProviders.fontsource(),
+      fallbacks: ["sans-serif"],
+      weights: ["100 900"],
+      styles: ["normal"],
+      subsets: ["arabic"],
+      formats: ["woff2"],
     },
   ],
   env: {

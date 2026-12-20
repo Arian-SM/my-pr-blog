@@ -63,8 +63,8 @@ starting with `_` are never published).
 
 ## Adding books to your library
 
-The **Books** page (`/books/`) is your library, grouped into **Currently
-reading**, **Read**, and **Want to read**.
+The **Library** page (`/library/`) lists the books you've studied or are
+reading, grouped into **Currently reading**, **Read**, and **Want to read**.
 
 To add a book, create a `.md` file in [`src/content/books/`](src/content/books)
 on GitHub (same **Add file** → **Create new file** flow as posts), for example
@@ -74,11 +74,12 @@ on GitHub (same **Add file** → **Create new file** flow as posts), for example
 ---
 title: "Atomic Habits"
 author: "James Clear"
+authorLink: "https://en.wikipedia.org/wiki/James_Clear" # optional: links the author to their Wikipedia page
 status: "read" # "reading" | "read" | "want-to-read"
 rating: 5 # optional, 1-5
 finishedAt: 2026-12-01 # optional
 cover: "https://example.com/cover.jpg" # optional: image URL or local path
-link: "https://example.com/book" # optional
+link: "https://www.amazon.com/dp/0735211299" # optional: links the title to the book's Amazon page
 ---
 
 A short note or review (optional).
@@ -88,6 +89,8 @@ For a book you are currently reading, use `status: "reading"` and optionally
 `startedAt: 2026-12-10` instead of `rating` / `finishedAt`.
 
 - Only `title`, `author`, and `status` are required.
+- You can also use a local cover image: upload it to `src/content/books/`
+  and set `cover: "./filename.jpg"`.
 - Books in **Read** are sorted by `finishedAt` (newest first).
 - A copy of the template is kept at `src/content/books/_template.md` (files
   starting with `_` are never published).

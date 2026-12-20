@@ -45,6 +45,7 @@ const books = defineCollection({
     z.object({
       title: z.string(),
       author: z.string(),
+      authorLink: z.url().optional(),
       status: z.enum(["reading", "read", "want-to-read"]).default("read"),
       rating: z.number().int().min(1).max(5).optional(),
       cover: image().or(z.string()).optional(),

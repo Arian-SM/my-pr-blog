@@ -5,7 +5,7 @@ export default {
     home: "Home",
     posts: "Posts",
     tags: "Tags",
-    books: "Books",
+    library: "Library",
     about: "About",
     archives: "Archives",
     search: "Search",
@@ -55,9 +55,9 @@ export default {
     searchTitle: "Search",
     searchDesc: "Search any article ...",
 
-    booksTitle: "Books",
-    booksDesc: "My library — books I'm reading and books I've read.",
-    booksEmpty: "No books here yet. Check back soon!",
+    libraryTitle: "Library",
+    libraryDesc: "My library — books I'm reading and books I've read.",
+    libraryEmpty: "No books in my library yet. Check back soon!",
   },
   books: {
     reading: "Currently reading",

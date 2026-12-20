@@ -37,6 +37,7 @@ export default defineAstroPaperConfig({
       name: "linkedin",
       url: "https://www.linkedin.com/in/arian-shirmohammadi-30195217b/",
     },
+    { name: "mail", url: "mailto:arian.shirmohammadii@gmail.com" },
   ],
   shareLinks: [
     { name: "whatsapp", url: "https://wa.me/?text=" },
