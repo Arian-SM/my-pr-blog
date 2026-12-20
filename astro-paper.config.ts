@@ -31,7 +31,13 @@ export default defineAstroPaperConfig({
     search: "pagefind",
     toc: true,
   },
-  socials: [{ name: "github", url: "https://github.com/Arian-SM" }],
+  socials: [
+    { name: "github", url: "https://github.com/Arian-SM" },
+    {
+      name: "linkedin",
+      url: "https://www.linkedin.com/in/arian-shirmohammadi-30195217b/",
+    },
+  ],
   shareLinks: [
     { name: "whatsapp", url: "https://wa.me/?text=" },
     { name: "facebook", url: "https://www.facebook.com/sharer.php?u=" },
