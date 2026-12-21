@@ -1,31 +1,77 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import {
+  markdownToPlainText,
+  truncateChars,
+  truncateWords,
+} from "@/utils/getPostExcerpt";
 import { getPostUrl } from "@/utils/getPostPaths";
+import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { toTransitionName } from "@/utils/toTransitionName";
+import config from "@/config";
 import Datetime from "./Datetime.astro";
 
 type Props = {
   variant?: "h2" | "h3";
 } & CollectionEntry<"posts">;
 
-const { variant: Heading = "h2", id, data, filePath } = Astro.props;
+const { variant: Heading = "h2", id, data, filePath, body } = Astro.props;
 
-const { title, description, ...props } = data;
+const { title, description, ogImage, previewWords, ...props } = data;
+
+const customDescription = description.trim();
+const plainSummary = customDescription || markdownToPlainText(body);
+const excerpt = previewWords
+  ? truncateWords(plainSummary, previewWords)
+  : customDescription || truncateChars(plainSummary);
+
+const postUrl = getPostUrl(id, filePath, Astro.currentLocale);
+
+let imageUrl: string | undefined;
+if (typeof ogImage === "string") {
+  imageUrl = ogImage;
+} else if (ogImage?.src) {
+  imageUrl = ogImage.src;
+} else if (config.features.dynamicOgImage) {
+  imageUrl = `${postUrl.replace(/\/+$/, "")}/index.png`;
+} else {
+  imageUrl = resolveDefaultOgImagePath(config);
+}
 ---
 
 <li class="my-6">
-  <a
-    href={getPostUrl(id, filePath, Astro.currentLocale)}
-    class:list={[
-      "text-accent inline-block text-lg font-medium",
-      "decoration-dashed underline-offset-4 hover:underline",
-      "focus-visible:no-underline focus-visible:underline-offset-0",
-    ]}
-  >
-    <Heading transition:name={toTransitionName(id)}>
-      {title}
-    </Heading>
-  </a>
-  <Datetime {...props} />
-  <p>{description}</p>
+  <div class="flex items-start gap-4 sm:gap-5">
+    <a
+      href={postUrl}
+      class="group border-border focus-outline relative shrink-0 overflow-hidden rounded-md border"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <img
+        src={imageUrl}
+        alt=""
+        width="1200"
+        height="630"
+        loading="lazy"
+        decoding="async"
+        class="aspect-video w-28 object-cover transition-transform duration-300 group-hover:scale-105 sm:w-44"
+      />
+    </a>
+    <div class="min-w-0 flex-1">
+      <a
+        href={postUrl}
+        class:list={[
+          "text-accent inline-block text-lg font-medium",
+          "decoration-dashed underline-offset-4 hover:underline",
+          "focus-visible:no-underline focus-visible:underline-offset-0",
+        ]}
+      >
+        <Heading transition:name={toTransitionName(id)}>
+          {title}
+        </Heading>
+      </a>
+      <Datetime {...props} />
+      {excerpt && <p class="mt-1">{excerpt}</p>}
+    </div>
+  </div>
 </li>

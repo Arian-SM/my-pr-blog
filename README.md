@@ -33,6 +33,7 @@ You can write directly on GitHub:
 title: "My new post"
 description: "A short one-line summary shown on the home page and in search results."
 pubDatetime: 2026-12-20T10:00:00Z
+# previewWords: 25 # optional: show only this many words in post previews, followed by "..."
 tags:
   - personal
 ---
@@ -50,6 +51,11 @@ starting with `_` are never published).
 ### Good to know
 
 - Only `title`, `description` and `pubDatetime` are required.
+- If `description` is empty, post previews automatically show a short excerpt
+  generated from the post's content.
+- Add `previewWords: 25` (any number) to a post to show only that many words in
+  post previews — the rest is replaced with `...`. This works for both a manual
+  `description` and the auto-generated excerpt.
 - `tags` is optional; add as many as you like.
 - Add `draft: true` to keep a post hidden. Remove it (or set it to `false`)
   when you are ready to publish.
