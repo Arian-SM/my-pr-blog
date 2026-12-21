@@ -1,4 +1,4 @@
-# Arian's Blog
+# Arian Shirmohammadi
 
 My personal blog, built with [Astro](https://astro.build/) and the
 [AstroPaper](https://github.com/satnaing/astro-paper) theme. It is a static
@@ -123,7 +123,7 @@ to paste its URL into `astro-paper.config.ts` → `comments.serverURL`.
    and run it to create the comment tables.
 4. In Vercel, open **Settings → Environment Variables** and add:
    - `COMMENT_AUDIT` = `true` — every new comment waits for your approval.
-   - `SITE_NAME` = `Arian's Blog` and `SITE_URL` =
+   - `SITE_NAME` = `Arian Shirmohammadi` and `SITE_URL` =
      `https://arian-sm.github.io/my-pr-blog/` (optional but recommended).
 5. Go to **Deployments** → latest deployment → **Redeploy** so the database and
    variables take effect.

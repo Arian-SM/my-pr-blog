@@ -14,6 +14,13 @@ import config from "@/config";
 
 const { site, features } = config;
 
+// Split a multi-word site title into a compact two-line wordmark:
+// first word large, remaining words as a small tracked-out subtitle.
+const [siteTitleFirst = site.title, ...siteTitleRestWords] = site.title
+  .trim()
+  .split(/\s+/);
+const siteTitleRest = siteTitleRestWords.join(" ");
+
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 
@@ -50,9 +57,24 @@ const isActive = (path: string) => {
   >
     <a
       href={getRelativeLocaleUrl(locale, "")}
-      class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
+      class="absolute py-1 whitespace-nowrap sm:static sm:my-auto"
     >
-      {site.title}
+      {
+        siteTitleRest ? (
+          <span class="flex flex-col leading-none">
+            <span class="text-xl font-semibold tracking-tight sm:text-2xl">
+              {siteTitleFirst}
+            </span>
+            <span class="text-accent mt-0.5 text-[0.65rem] font-medium tracking-[0.2em] uppercase sm:mt-1 sm:text-xs">
+              {siteTitleRest}
+            </span>
+          </span>
+        ) : (
+          <span class="text-xl leading-8 font-semibold sm:text-2xl sm:leading-none">
+            {site.title}
+          </span>
+        )
+      }
     </a>
     <nav
       id="nav-menu"

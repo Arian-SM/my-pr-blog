@@ -6,7 +6,7 @@ export default defineAstroPaperConfig({
     // https://<username>.github.io/<repo-name>/
     // The /my-pr-blog path is picked up automatically as the site's base path.
     url: "https://arian-sm.github.io/my-pr-blog/",
-    title: "Arian's Blog",
+    title: "Arian Shirmohammadi",
     description:
       "My personal blog — notes, ideas and things I learn along the way.",
     author: "Arian",
