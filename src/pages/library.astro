@@ -44,6 +44,18 @@ const sections = [
   { key: "read", title: t.books.read, books: read },
   { key: "want-to-read", title: t.books.wantToRead, books: wantToRead },
 ].filter(section => section.books.length > 0);
+
+// Unique tags across all books, preserving the first spelling seen.
+const allTags = [
+  ...new Map(
+    books.flatMap(book =>
+      book.data.tags
+        .map(tag => tag.trim())
+        .filter(Boolean)
+        .map(tag => [tag.toLowerCase(), tag] as const)
+    )
+  ).values(),
+].sort((a, b) => a.localeCompare(b));
 ---
 
 <Layout
@@ -59,27 +71,198 @@ const sections = [
       sections.length === 0 ? (
         <p class="text-muted-foreground my-8">{t.pages.libraryEmpty}</p>
       ) : (
-        sections.map(({ key, title, books: sectionBooks }) => (
-          <section class="mt-10" aria-labelledby={`library-${key}`}>
-            <h2
-              id={`library-${key}`}
-              class="text-accent mb-4 text-xl font-semibold"
+        <div data-library>
+          <div class="space-y-3">
+            <label class="sr-only" for="library-search">
+              {t.books.searchLabel}
+            </label>
+            <input
+              id="library-search"
+              type="search"
+              placeholder={t.books.searchPlaceholder}
+              autocomplete="off"
+              class="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-accent w-full rounded-lg border px-4 py-2 text-sm transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed"
+            />
+
+            {allTags.length > 0 && (
+              <div
+                class="flex flex-wrap items-center gap-2"
+                role="group"
+                aria-label={t.books.filterLabel}
+              >
+                <button
+                  type="button"
+                  class="tag-filter"
+                  data-filter-tag=""
+                  aria-pressed="true"
+                >
+                  {t.books.filterAll}
+                </button>
+                {allTags.map(tag => (
+                  <button
+                    type="button"
+                    class="tag-filter"
+                    data-filter-tag={tag.toLowerCase()}
+                    aria-pressed="false"
+                    dir="auto"
+                  >
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {sections.map(({ key, title, books: sectionBooks }) => (
+            <section
+              class="mt-10"
+              aria-labelledby={`library-${key}`}
+              data-library-section
             >
-              {title}
-              <sup class="text-muted-foreground ms-1.5 text-sm font-normal">
-                {sectionBooks.length}
-              </sup>
-            </h2>
-            <div class="grid gap-4 sm:grid-cols-2">
-              {sectionBooks.map(book => (
-                <BookCard book={book} />
-              ))}
-            </div>
-          </section>
-        ))
+              <h2
+                id={`library-${key}`}
+                class="text-accent mb-4 text-xl font-semibold"
+              >
+                {title}
+                <sup class="text-muted-foreground ms-1.5 text-sm font-normal">
+                  {sectionBooks.length}
+                </sup>
+              </h2>
+              <div class="grid gap-4 sm:grid-cols-2">
+                {sectionBooks.map(book => (
+                  <BookCard book={book} />
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <p
+            class="text-muted-foreground my-8 text-center"
+            data-library-no-results
+            hidden
+          >
+            {t.books.noMatches}
+          </p>
+        </div>
       )
     }
   </Main>
 
   <Footer />
 </Layout>
+
+<script>
+  function initLibraryFilters() {
+    const root = document.querySelector<HTMLElement>("[data-library]");
+    const searchInput =
+      root?.querySelector<HTMLInputElement>("#library-search");
+
+    if (!root || !searchInput) return;
+    if (root.dataset.libraryReady === "true") return;
+    root.dataset.libraryReady = "true";
+
+    const filterButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-filter-tag]")
+    );
+    const sections = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-library-section]")
+    );
+    const noResults = root.querySelector<HTMLElement>(
+      "[data-library-no-results]"
+    );
+
+    let activeTag = "";
+    const normalize = (value: string) => value.trim().toLowerCase();
+
+    const applyFilters = () => {
+      const query = normalize(searchInput.value);
+      let visibleCount = 0;
+
+      for (const section of sections) {
+        const cards = Array.from(
+          section.querySelectorAll<HTMLElement>("[data-book]")
+        );
+        let sectionVisible = 0;
+
+        for (const card of cards) {
+          const searchText = card.dataset.search ?? "";
+          const tags = (card.dataset.tags ?? "").split("|").map(normalize);
+          const matchesQuery = !query || searchText.includes(query);
+          const matchesTag = !activeTag || tags.includes(activeTag);
+          const visible = matchesQuery && matchesTag;
+
+          card.hidden = !visible;
+          if (visible) {
+            sectionVisible++;
+            visibleCount++;
+          }
+        }
+
+        section.hidden = sectionVisible === 0;
+      }
+
+      if (noResults) noResults.hidden = visibleCount !== 0;
+
+      for (const button of filterButtons) {
+        button.setAttribute(
+          "aria-pressed",
+          String((button.dataset.filterTag ?? "") === activeTag)
+        );
+      }
+    };
+
+    searchInput.addEventListener("input", applyFilters);
+
+    for (const button of filterButtons) {
+      button.addEventListener("click", () => {
+        activeTag = normalize(button.dataset.filterTag ?? "");
+        applyFilters();
+      });
+    }
+
+    root.addEventListener("click", event => {
+      const target = event.target as HTMLElement | null;
+      const tagButton = target?.closest<HTMLElement>("[data-book-tag]");
+      if (!tagButton || !root.contains(tagButton)) return;
+
+      const tag = normalize(tagButton.dataset.bookTag ?? "");
+      activeTag = activeTag === tag ? "" : tag;
+      applyFilters();
+    });
+  }
+
+  document.addEventListener("astro:page-load", initLibraryFilters);
+</script>
+
+<style>
+  .tag-filter {
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    cursor: pointer;
+    transition:
+      color 150ms,
+      border-color 150ms,
+      background-color 150ms;
+  }
+
+  .tag-filter:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tag-filter[aria-pressed="true"] {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  :global([data-book][hidden]),
+  :global([data-library-section][hidden]),
+  :global([data-library-no-results][hidden]) {
+    display: none !important;
+  }
+</style>

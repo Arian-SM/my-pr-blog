@@ -82,6 +82,7 @@ title: "Atomic Habits"
 author: "James Clear"
 authorLink: "https://en.wikipedia.org/wiki/James_Clear" # optional: links the author to their Wikipedia page
 status: "read" # "reading" | "read" | "want-to-read"
+tags: ["habits", "productivity"] # optional: shown on the book and used for filtering/search
 rating: 5 # optional, 1-5
 finishedAt: 2026-12-01 # optional
 cover: "https://example.com/cover.jpg" # optional: image URL or local path
@@ -97,6 +98,9 @@ For a book you are currently reading, use `status: "reading"` and optionally
 - Only `title`, `author`, and `status` are required.
 - You can also use a local cover image: upload it to `src/content/books/`
   and set `cover: "./filename.jpg"`.
+- `tags` is an optional list of labels (e.g. `["embedded", "software"]`). They
+  appear as clickable pills on each book card, and the Library page has a search
+  box (matches title, author, tags, and notes) plus tag filter buttons.
 - Books in **Read** are sorted by `finishedAt` (newest first).
 - A copy of the template is kept at `src/content/books/_template.md` (files
   starting with `_` are never published).

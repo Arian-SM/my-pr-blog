@@ -66,6 +66,12 @@ export default {
     started: "Started",
     finished: "Finished",
     rated: "Rated {{rating}} out of 5",
+    searchLabel: "Search books",
+    searchPlaceholder: "Search by title, author, tag, or notes...",
+    filterLabel: "Filter by tag",
+    filterAll: "All",
+    filterByTag: "Filter books tagged {{tag}}",
+    noMatches: "No books match your search.",
   },
   a11y: {
     skipToContent: "Skip to content",

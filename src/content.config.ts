@@ -51,6 +51,7 @@ const books = defineCollection({
       rating: z.number().int().min(1).max(5).optional(),
       cover: image().or(z.string()).optional(),
       link: z.url().optional(),
+      tags: z.array(z.string()).default([]),
       startedAt: z.coerce.date().optional(),
       finishedAt: z.coerce.date().optional(),
     }),

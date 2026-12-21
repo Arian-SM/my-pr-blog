@@ -65,6 +65,12 @@ export interface UIStrings {
     started: string;
     finished: string;
     rated: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    filterLabel: string;
+    filterAll: string;
+    filterByTag: string;
+    noMatches: string;
   };
   a11y: {
     skipToContent: string;
