@@ -1,4 +1,4 @@
-import { defineAstroPaperConfig } from "./src/types/config";
+﻿import { defineAstroPaperConfig } from "./src/types/config";
 
 export default defineAstroPaperConfig({
   site: {
@@ -30,6 +30,13 @@ export default defineAstroPaperConfig({
     },
     search: "pagefind",
     toc: true,
+  },
+  // Comments are powered by Waline and shown on post pages.
+  // Server hosted on Vercel with COMMENT_AUDIT=true: new comments wait for
+  // your approval at https://my-pr-blog-comments.vercel.app/ui
+  comments: {
+    provider: "waline",
+    serverURL: "https://my-pr-blog-comments.vercel.app",
   },
   socials: [
     { name: "github", url: "https://github.com/Arian-SM" },

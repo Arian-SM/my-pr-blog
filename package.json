@@ -21,6 +21,7 @@
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.5",
     "@tailwindcss/vite": "^4.3.5",
+    "@waline/client": "^3.17.0",
     "astro": "^7.4.12",
     "dayjs": "^1.11.23",
     "lodash.kebabcase": "^4.1.1",

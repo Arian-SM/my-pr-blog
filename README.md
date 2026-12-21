@@ -95,6 +95,40 @@ For a book you are currently reading, use `status: "reading"` and optionally
 - A copy of the template is kept at `src/content/books/_template.md` (files
   starting with `_` are never published).
 
+## Comments (Waline)
+
+Post pages include a comment section powered by
+[Waline](https://waline.js.org/). Comments are held for your approval before
+they appear, and readers don't need a GitHub account — they just leave a name
+(email is optional).
+
+The blog is already wired up for Waline. You only need a free Waline server and
+to paste its URL into `astro-paper.config.ts` → `comments.serverURL`.
+
+### One-time setup (free)
+
+1. Deploy the Waline server with the
+   [Vercel template](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwalinejs%2Fwaline%2Ftree%2Fmain%2Fexample):
+   sign in with GitHub, pick a project name, and click **Create**.
+2. In the new Vercel project, open **Storage** → **Create Database** → choose
+   **Neon** and follow the prompts to create a free Postgres database.
+3. Open the database in Neon, go to **SQL Editor**, paste the contents of
+   [`waline.pgsql`](https://github.com/walinejs/waline/blob/main/assets/waline.pgsql),
+   and run it to create the comment tables.
+4. In Vercel, open **Settings → Environment Variables** and add:
+   - `COMMENT_AUDIT` = `true` — every new comment waits for your approval.
+   - `SITE_NAME` = `Arian's Blog` and `SITE_URL` =
+     `https://arian-sm.github.io/my-pr-blog/` (optional but recommended).
+5. Go to **Deployments** → latest deployment → **Redeploy** so the database and
+   variables take effect.
+6. Visit `https://<your-vercel-url>/ui/register` and register the admin
+   account (the first registered user becomes the administrator). You approve
+   or delete comments from `https://<your-vercel-url>/ui`.
+7. Paste your server URL (for example `https://my-blog-comments.vercel.app`)
+   into `astro-paper.config.ts` under `comments.serverURL`, commit, and push.
+
+Until `comments.serverURL` is set, the comment section stays hidden.
+
 ## Changing site details
 
 Everything personal lives in one file:

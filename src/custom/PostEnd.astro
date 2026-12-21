@@ -1,11 +1,108 @@
 ---
 // Rendered on each post page, after the share links and before the
-// previous/next links. Add comments, a newsletter form or an author bio
-// here; use `post` to skip some posts. This file is yours: AstroPaper
-// never changes it after release.
+// previous/next links. Comments are powered by Waline: deploy a server
+// (see README → Comments) and put its URL in `astro-paper.config.ts`.
 import type { CollectionEntry } from "astro:content";
+import config from "@/config";
 
 type Props = {
   post: CollectionEntry<"posts">;
 };
+
+const comments = config.comments;
+const walineServerURL =
+  comments?.provider === "waline" && comments.serverURL.trim()
+    ? comments.serverURL.trim().replace(/\/+$/, "")
+    : undefined;
 ---
+
+{
+  walineServerURL && (
+    <section class="mt-4" aria-label="Comments">
+      <h2 class="text-accent mb-4 text-xl font-semibold">Comments</h2>
+      <div id="waline" data-server-url={walineServerURL} />
+    </section>
+  )
+}
+
+<script>
+  import type { WalineInstance } from "@waline/client";
+
+  let waline: WalineInstance | null | undefined;
+  let mountToken = 0;
+
+  async function mountWaline() {
+    const token = ++mountToken;
+    const el = document.querySelector<HTMLElement>("#waline");
+    const serverURL = el?.dataset.serverUrl;
+
+    if (!el || !serverURL) return;
+
+    const [{ init }] = await Promise.all([
+      import("@waline/client"),
+      import("@waline/client/style"),
+    ]);
+
+    // Bail out if the user navigated away while the widget was loading.
+    if (token !== mountToken || !el.isConnected) return;
+
+    waline?.destroy();
+    waline = init({
+      el,
+      serverURL,
+      lang: "en",
+      dark: 'html[data-theme="dark"]',
+      requiredMeta: ["nick"],
+      comment: false,
+      pageview: false,
+      locale: {
+        placeholder:
+          "Share your thoughts… Comments appear after they are approved.",
+        sofa: "No comments yet. Be the first to share your thoughts!",
+      },
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    void mountWaline();
+  });
+
+  document.addEventListener("astro:before-swap", () => {
+    mountToken++;
+    waline?.destroy();
+    waline = undefined;
+  });
+</script>
+
+<style>
+  #waline {
+    --waline-font-size: 0.95rem;
+    --waline-white: var(--accent-foreground);
+    --waline-theme-color: var(--accent);
+    --waline-active-color: var(--accent);
+    --waline-color: var(--foreground);
+    --waline-bg-color: var(--background);
+    --waline-bg-color-light: color-mix(
+      in srgb,
+      var(--muted) 45%,
+      var(--background)
+    );
+    --waline-bg-color-hover: var(--muted);
+    --waline-border-color: var(--border);
+    --waline-disable-bg-color: var(--muted);
+    --waline-disable-color: var(--muted-foreground);
+    --waline-code-bg-color: var(--muted);
+    --waline-bq-color: var(--muted);
+    --waline-info-bg-color: var(--muted);
+    --waline-info-color: var(--muted-foreground);
+    --waline-border: 1px solid var(--border);
+    margin-top: 0.5rem;
+    font-family: var(--font-app);
+  }
+
+  #waline :global(input),
+  #waline :global(textarea),
+  #waline :global(button) {
+    font-family: inherit;
+  }
+</style>

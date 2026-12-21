@@ -68,6 +68,16 @@ interface FeaturesConfig {
   toc?: boolean;
 }
 
+interface CommentsConfig {
+  /** Comment provider embedded on post pages. */
+  provider: "waline";
+  /**
+   * URL of your deployed Waline server, e.g. "https://your-waline.vercel.app".
+   * Leave empty to hide the comment section until the server is ready.
+   */
+  serverURL: string;
+}
+
 interface SocialLink {
   /**
    * Must match an SVG filename in src/assets/icons/socials/.
@@ -103,6 +113,7 @@ interface AstroPaperConfig {
   site: SiteConfig;
   posts?: PostsConfig;
   features?: FeaturesConfig;
+  comments?: CommentsConfig;
   /** Social profile links shown in header/footer */
   socials?: SocialLink[];
   /** Share links shown on post detail pages */
@@ -128,6 +139,7 @@ export interface ResolvedAstroPaperConfig {
   site: ResolvedSiteConfig;
   posts: Required<PostsConfig>;
   features: Required<FeaturesConfig>;
+  comments?: CommentsConfig;
   socials: SocialLink[];
   shareLinks: ShareLink[];
 }
